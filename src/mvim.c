@@ -591,7 +591,7 @@ wchar_t *convertToWideCharFallback(const char *mbs)
 	wchar_t *s = malloc(sizeof(wchar_t) * (strlen(mbs) + 1));
 	size_t i = 0;
 	for (; i < strlen(mbs); i++)
-		s[i] = mbs[i] & 0x80 ? mbs[i] : L'?';
+		s[i] = (unsigned char)mbs[i] & 0x80 ? L'?' : (unsigned char)mbs[i];
 
 	s[i] = L'\0';
 	return s;
