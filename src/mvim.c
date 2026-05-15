@@ -1473,7 +1473,7 @@ unexpandTab(void)
 	editorCommitChange(sy, ey);
 
 	erow *row = E.row + E.cy + E.rowoff;
-	E.cx = E.cx >= row->size ? row->size - 1 : E.cx;
+	E.cx = E.cx >= row->size ? (row->size ? row->size - 1 : 0) : E.cx;
 
 	return;
 }
@@ -1823,7 +1823,7 @@ processKeyNormal(int fd, int key)
 		break;
 	case '$':
 	case END_KEY:
-		E.cx = E.row[y].size - 1;
+		E.cx = E.row[y].size ? E.row[y].size - 1 : 0;
 		break;
 	case '0':
 	case HOME_KEY:
@@ -2020,7 +2020,8 @@ processKeyVisual(int fd, int key)
 		break;
 	case '$':
 	case END_KEY:
-		E.cx = E.row[E.cy + E.rowoff].size - 1;
+		E.cx = E.row[E.cy + E.rowoff].size ?
+			E.row[E.cy + E.rowoff].size - 1 : 0;
 		break;
 	case '0':
 	case HOME_KEY:
