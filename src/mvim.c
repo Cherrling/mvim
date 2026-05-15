@@ -1418,7 +1418,7 @@ expandTab(void)
 		ey++;
 	}
 
-	editorStartChange(sy, ey);
+	editorStartChange(sy, ey - 1);
 	for (int y = sy; y < ey; y++) {
 		erow *row = E.row + y;
 		for (int x = y == sy ? sx : 0;
@@ -1435,7 +1435,7 @@ expandTab(void)
 			}
 		}
 	}
-	editorCommitChange(sy, ey);
+	editorCommitChange(sy, ey - 1);
 	return;
 }
 
@@ -1450,7 +1450,7 @@ unexpandTab(void)
 		ey++;
 	}
 
-	editorStartChange(sy, ey);
+	editorStartChange(sy, ey - 1);
 	for (int y = sy; y < ey; y++) {
 		erow *row = E.row + y;
 		int lx = 0;	// position of last space character
@@ -1470,7 +1470,7 @@ unexpandTab(void)
 			editorRowInsertChar(row, 0, L'\t');
 	}
 
-	editorCommitChange(sy, ey);
+	editorCommitChange(sy, ey - 1);
 
 	erow *row = E.row + E.cy + E.rowoff;
 	E.cx = E.cx >= row->size ? row->size - 1 : E.cx;
