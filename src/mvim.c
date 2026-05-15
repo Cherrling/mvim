@@ -1981,9 +1981,11 @@ visualCut(int sx, int sy, int ex, int ey)
 	int li = E.row[ey].size - 1;		// Last index of the last line
 	/*	One row only	*/
 	if (sy == ey) {
-		if (!sx && ex == li)
+		if (!sx && ex == li) {
 			editorDelRow(sy);
-		else
+			if (!E.numrows)
+				editorInsertRow(0, L"", 0);
+		} else
 			deleteRange(sy, sx, ex - sx + 1);
 		return;
 	}
