@@ -487,7 +487,7 @@ renderTrailingSpace(erow *row)
 	if (!row->size)
 		return;
 
-	for (int i = row->size - 1; isspace(row->chars[i]); i--)
+for (int i = row->size - 1; i >= 0 && iswspace(row->chars[i]); i--)
 		row->attr[i] = (Char_Attr) {
 						.reverse	= 1,
 						.color		= COLOR_RED,
@@ -1802,7 +1802,8 @@ processKeyNormal(int fd, int key)
 			editorStartChange(y, y);
 			int x = E.cx;
 			int isSpace = iswspace(E.row[y].chars[x]);
-			while (iswspace(E.row[y].chars[x]) == isSpace)
+			while (x < E.row[y].size &&
+			       iswspace(E.row[y].chars[x]) == isSpace)
 				x++;
 			deleteRange(y, E.cx, x - E.cx);
 		} else if (key == '$') {
@@ -2004,6 +2005,8 @@ visualCut(int sx, int sy, int ex, int ey)
 
 	for (int i = sy; i < ey; i++)
 		editorDelRow(sy);
+	if (!E.numrows)
+		editorInsertRow(0, L"", 0);
 }
 
 static void
@@ -2056,16 +2059,8 @@ processKeyVisual(int fd, int key)
 		}
 		break;
 	case 'G':
-		E.rowoff	= E.numrows - 1;
-		E.cy		= 0;
-		do {
-			E.rowoff--;
-			E.cy++;
-			editorRefreshScreen(false);
-		} while (E.rowBottom + E.rowoff == E.numrows - 1);
-		E.rowoff++;
-		E.cy--;
-		editorUpdateRange(y, E.numrows);
+		editorMoveCursorTo(E.numrows - 1, 0);
+		editorUpdateRange(y, E.rowoff + E.cy);
 		break;
 	case 'y':	/*	Yank	*/
 		free(E.copyBuffer);
@@ -2077,8 +2072,8 @@ processKeyVisual(int fd, int key)
 		free(E.copyBuffer);
 
 		editorStartChange(sy, ey);
-		editorCommitChange(sy, sy + (sx == 0) +
-				       (ex == E.row[ey].size - 1));
+		editorCommitChange(sy, sy + (sx != 0) +
+				       (ex != E.row[ey].size - 1) - 1);
 
 		E.copyBuffer = editorCopyRange(sx, sy, ex, ey);
 
@@ -2103,7 +2098,8 @@ processKeyVisual(int fd, int key)
 	default:
 		break;
 	}
-	editorUpdateRow(E.row + y);
+	if (y < E.numrows)
+		editorUpdateRow(E.row + y);
 	return;
 }
 
